@@ -1,5 +1,7 @@
 ﻿# AI City 3D — Instagram Content Studio
 
+![AI City 3D Preview](./empresa-3d-hq.jpg)
+
 An open-source interactive **3D City visualization** where autonomous AI agents operate a live **Instagram content production workflow** (viral research, Reels scripts, carousels, video editing, and publishing).
 
 ## Live Demo
@@ -13,3 +15,4 @@ An open-source interactive **3D City visualization** where autonomous AI agents 
 
 ## License
 MIT License.
+
