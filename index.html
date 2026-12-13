@@ -1,629 +1,99 @@
 ﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <script src="demo-mock.js"></script>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Koba HQ — Workspace & Fábrica IA</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<style>
-/* === DESIGN SYSTEM KOBA HQ 4.0 (LINEAR + CLICKUP 4.0 + OPENCLAW) === */
-:root{
-  --bg:#08090a;--rail:#050607;--side:#0c0d0f;--card:#111214;--card2:#16171a;--card3:#1c1d21;
-  --bd:rgba(255,255,255,.075);--bd2:rgba(255,255,255,.14);
-  --tx:#f7f8f8;--mut:#8a8f98;--mut2:#62666d;
-  --pri:#5e6ad2;--pri2:#7170ff;--ok:#27a644;--warn:#f59e0b;--err:#eb5757;--blue:#38bdf8;--pink:#ec4899;--vio:#8b5cf6
-}
-body.cu-light{
-  --bg:#f8f9fb;--rail:#f1f3f7;--side:#ffffff;--card:#ffffff;--card2:#f4f5f8;--card3:#eaedf3;
-  --bd:rgba(15,23,42,.08);--bd2:rgba(15,23,42,.16);
-  --tx:#0f172a;--mut:#64748b;--mut2:#94a3b8;
-  --pri:#5e6ad2;--pri2:#4f46e5
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.48 'Inter',system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased;display:flex;min-height:100vh}
-/* Barra Global Vertical (ClickUp 4.0 Rail) */
-.cu-rail{width:54px;flex-shrink:0;background:var(--rail);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:6px;position:sticky;top:0;height:100vh;z-index:14}
-.cu-rail-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#5e6ad2,#8b5cf6);display:flex;align-items:center;justify-content:center;font:800 14px 'Inter',sans-serif;color:#fff;margin-bottom:8px;box-shadow:0 4px 16px rgba(94,106,210,.4);cursor:pointer}
-.cu-rbtn{width:36px;height:36px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s}
-.cu-rbtn:hover{background:var(--card2);color:var(--tx);border-color:var(--bd)}
-.cu-rbtn.on{background:rgba(94,106,210,.18);color:#fff;border-color:rgba(94,106,210,.45)}
-body.cu-light .cu-rbtn.on{color:var(--pri)}
-.cu-rail-sep{width:24px;height:1px;background:var(--bd);margin:4px 0}
-.cu-rail-bot{margin-top:auto;display:flex;flex-direction:column;gap:6px;align-items:center}
-/* Sidebar Contextual (Linear + ClickUp 4.0) */
-.cu-side{width:236px;flex-shrink:0;background:var(--side);border-right:1px solid var(--bd);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:12;transition:transform .2s}
-.cu-brand{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid var(--bd)}
-.cu-ws{font-weight:700;font-size:13.5px;letter-spacing:-.02em}.cu-ws-sub{font-size:11px;color:var(--mut);font-family:'JetBrains Mono',monospace}
-.cu-search-wrap{padding:10px 10px 4px}
-.cu-search{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:7px;padding:6px 10px;color:var(--tx);font-size:12px;transition:border-color .15s}
-.cu-search:focus{outline:none;border-color:var(--pri)}
-.cu-nav{flex:1;overflow:auto;padding:4px 8px 14px}
-.cu-sec{font:600 10.5px 'Inter',sans-serif;letter-spacing:.06em;color:var(--mut2);text-transform:uppercase;padding:12px 8px 4px}
-.cu-item{width:100%;display:flex;align-items:center;gap:8px;background:transparent;border:0;color:var(--mut);padding:6.5px 9px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:500;text-align:left;transition:background .12s,color .12s;margin-bottom:1px}
-.cu-item:hover{background:var(--card2);color:var(--tx)}
-.cu-item.on{background:rgba(94,106,210,.16);color:var(--tx);font-weight:600}
-.cu-item .cu-ic{width:17px;text-align:center;font-size:13.5px;flex-shrink:0}
-.cu-item .cu-lb{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cu-item .cu-cnt{font:600 10.5px 'JetBrains Mono',monospace;padding:1px 6px;border-radius:99px;background:var(--card2);color:var(--mut);border:1px solid var(--bd)}
-.cu-side-foot{padding:10px;border-top:1px solid var(--bd)}
-.cu-main-wrap{flex:1;min-width:0;display:flex;flex-direction:column}
-/* Topbar Minimalista Linear */
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:9px 22px;border-bottom:1px solid var(--bd);background:rgba(8,9,10,.82);backdrop-filter:blur(12px);position:sticky;top:0;z-index:10}
-body.cu-light header{background:rgba(255,255,255,.88)}
-.cu-mob-btn{display:none;background:var(--card2);border:1px solid var(--bd);color:var(--tx);border-radius:7px;padding:5px 9px;cursor:pointer;font-size:14px}
-@media(max-width:960px){.cu-rail{display:none}.cu-side{position:fixed;left:0;top:0;transform:translateX(-100%)}.cu-side.open{transform:translateX(0)}.cu-mob-btn{display:inline-flex}}
-h1{font-size:14px;margin:0;display:flex;gap:8px;align-items:center;font-weight:600;letter-spacing:-.015em}.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px rgba(39,166,68,.7)}
-.pill{padding:3px 9px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--mut);font:500 11.5px 'JetBrains Mono',monospace}
-.kbd-btn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);color:var(--mut);border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer;transition:border-color .15s,color .15s}
-.kbd-btn:hover{border-color:var(--bd2);color:var(--tx)}
-.kbd{font:600 10px 'JetBrains Mono',monospace;background:var(--card2);border:1px solid var(--bd);padding:1px 5px;border-radius:4px;color:var(--mut)}
-nav#nav{display:none!important}
-main{padding:20px 24px;width:100%;max-width:1460px;margin:0 auto}section{display:none}section.on{display:block}
-.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 300px}.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-@media(max-width:900px){.g2{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;transition:border-color .15s}.card:hover{border-color:var(--bd2)}
-body.cu-light .card{box-shadow:0 1px 4px rgba(15,23,42,.05)}
-.card h3{margin:0 0 8px;font-size:13.5px;font-weight:600;letter-spacing:-.01em}.mut{color:var(--mut)}.sm{font-size:12px}
-button.b,label.b{background:var(--pri);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:7px 12px;cursor:pointer;font-size:12.5px;font-weight:600;display:inline-block;transition:background .15s}button.b:hover{background:var(--pri2)}
-button.g{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:6px 10px;cursor:pointer;font-size:12.5px;font-weight:500;transition:border-color .15s,background .15s}button.g:hover{border-color:var(--bd2);background:var(--card3)}
-input[type=file]{display:none}input,select,textarea{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:6.5px 9px;font-size:12.5px;font-family:inherit}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)}
-table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:var(--card)}
-.scroll{max-height:420px;overflow:auto;border:1px solid var(--bd);border-radius:9px}
-.chip{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid var(--bd);background:var(--card2)}
-.c-Meta{color:#93c5fd;border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.12)}.c-Google{color:#fcd34d;border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.12)}.c-conf{color:#fca5a5;border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.12)}.c-ok{color:#86efac;border-color:rgba(39,166,68,.35);background:rgba(39,166,68,.12)}
-body.cu-light .c-ok{color:#15803d}body.cu-light .c-Meta{color:#1d4ed8}body.cu-light .c-Google{color:#b45309}body.cu-light .c-conf{color:#b91c1c}
-.kpi{font-size:24px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--bd)}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--ok));transition:width .3s}
-.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bd)}.check input{margin-top:3px;width:15px;height:15px;accent-color:var(--pri)}
-.done{color:var(--mut);text-decoration:line-through}
-canvas{width:100%;display:block;border-radius:10px;border:1px solid var(--bd);cursor:pointer;background:#08090a}
-.log div{padding:6px 0;border-bottom:1px solid var(--bd);font-size:12.5px}.log time{color:var(--mut);margin-right:8px;font-family:'JetBrains Mono',monospace;font-size:11.5px}
-.toast{position:fixed;right:18px;bottom:18px;background:var(--card3);border:1px solid var(--pri);padding:10px 14px;border-radius:9px;display:none;z-index:60;max-width:360px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
-/* Command Palette Ctrl+K (Linear Style) */
-#cmdModal{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding-top:11vh;z-index:70}
-#cmdModal.on{display:flex}
-.cmd-box{width:540px;max-width:94vw;background:var(--card);border:1px solid var(--bd2);border-radius:12px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.65)}
-.cmd-in{width:100%;border:0;border-bottom:1px solid var(--bd);background:transparent;padding:14px 16px;font-size:14px;color:var(--tx)}
-.cmd-in:focus{outline:none}
-.cmd-list{max-height:340px;overflow:auto;padding:6px}
-.cmd-opt{width:100%;display:flex;align-items:center;justify-content:space-between;background:transparent;border:0;color:var(--tx);padding:9px 12px;border-radius:7px;cursor:pointer;font-size:13px;text-align:left}
-.cmd-opt:hover{background:rgba(94,106,210,.18)}
-/* === Fábrica de Conteúdo (FC · estilo Viral City) === */
-.fc-layout{display:grid;grid-template-columns:210px 1fr 390px;gap:12px;align-items:start}
-@media(max-width:1120px){.fc-layout{grid-template-columns:190px 1fr}}
-@media(max-width:820px){.fc-layout{grid-template-columns:1fr}}
-.fc-side{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
-.fc-brand{display:flex;gap:10px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--bd);margin-bottom:8px}
-.fc-logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;font:800 14px monospace;display:flex;align-items:center;justify-content:center}
-.fc-group-title{font:700 11px monospace;color:var(--mut);margin:10px 0 4px;letter-spacing:.06em}
-.fc-ch{width:100%;display:flex;align-items:center;gap:8px;background:transparent;border:1px solid transparent;color:var(--tx);padding:7px 8px;border-radius:8px;cursor:pointer;text-align:left;font-size:13px;margin-bottom:2px}
-.fc-ch:hover{background:var(--card2)}.fc-ch.on{background:var(--card2);border-color:var(--pri)}
-.fc-ch-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.fc-pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;border:1px solid var(--bd);font-variant-numeric:tabular-nums}
-.fc-pill.ok{color:#86efac;border-color:#15803d;background:#052e16}.fc-pill.warn{color:#fcd34d;border-color:#b45309;background:#451a03}
-.fc-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-bottom:10px}
-.fc-panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
-.fc-panel-head{padding:12px 14px;border-bottom:1px solid var(--bd);background:#0f172a}
-.fc-tabs{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
-.fc-tab{background:transparent;border:1px solid var(--bd);color:var(--mut);padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px}
-.fc-tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.fc-panel-body{padding:12px 14px;max-height:560px;overflow:auto}
-.fc-sub{font:700 11px monospace;color:var(--mut);letter-spacing:.05em;margin-bottom:6px}
-.fc-item{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
-.fc-item.review-card{border-color:#b45309}
-.fc-box{background:#0d1426;border:1px solid var(--bd);border-radius:10px;padding:10px}
-.fc-empty{padding:12px;border:1px dashed var(--bd);border-radius:10px;color:var(--mut);font-size:12px;text-align:center}
-.fc-modal{position:fixed;inset:0;background:rgba(4,8,18,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:15}
-.fc-modal-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;width:100%;max-height:92vh;overflow:auto}
-.fc-rev2{}@media(max-width:760px){.fc-rev2{grid-template-columns:1fr!important}}.fc-rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:720px){.fc-rev2{}@media(max-width:760px){.fc-rev2{grid-template-columns:1fr!important}}.fc-rev-grid{grid-template-columns:1fr}}
-.fc-preview{border-radius:12px;padding:16px;min-height:175px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid rgba(255,255,255,.15)}
-.fc-prev-badge{align-self:flex-start;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:6px;font:700 11px monospace;color:#fff}
-.fc-prev-title{font:900 26px/1.05 system-ui;letter-spacing:-.02em;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-.fc-prev-sub{font-size:12px;color:rgba(255,255,255,.92);background:rgba(0,0,0,.35);padding:6px 8px;border-radius:8px}
-.fc-prev-meta{font:11px monospace;color:rgba(255,255,255,.75)}
-.fc-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-@media(max-width:720px){.fc-thumbs{grid-template-columns:repeat(2,1fr)}}
-.fc-thumb{border:2px solid transparent;border-radius:10px;padding:10px 8px;min-height:78px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
-.fc-thumb.on{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,.35)}
-.fc-th-b{font:700 9px monospace;color:rgba(255,255,255,.85);background:rgba(0,0,0,.45);padding:2px 5px;border-radius:4px;align-self:flex-start}
-.fc-th-t{font:900 13px/1.1 system-ui}
-.fc-titles{display:grid;gap:6px}
-.fc-title-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0d1426;border:1px solid var(--bd);color:var(--tx);padding:9px 11px;border-radius:9px;cursor:pointer;text-align:left;font-size:13px}
-.fc-title-opt.on{border-color:#facc15;background:#1a2238}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI City 3D — Instagram Content Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#06080d; --card:#0d111a; --card2:#131926; --bd:rgba(255,255,255,.08);
+      --tx:#f8fafc; --mut:#94a3b8; --pri:#6366f1; --ok:#22c55e; --warn:#f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--tx);
+      font: 13.5px/1.45 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+    .shell { max-width: 1480px; margin: 0 auto; padding: 14px 16px 24px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+    .brand span { font-size: 12px; color: var(--mut); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font: 700 11px 'JetBrains Mono', monospace;
+      background: rgba(99,102,241,.16); border: 1px solid rgba(99,102,241,.38); color: #c7d2fe;
+    }
+    .pill.ig { background: rgba(236,72,153,.16); border-color: rgba(236,72,153,.4); color: #fbcfe8; }
+    .pill.ok { background: rgba(34,197,94,.16); border-color: rgba(34,197,94,.4); color: #86efac; }
+    .card {
+      background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 14px;
+    }
+    button {
+      background: #1e293b; color: #f8fafc; border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px; padding: 6px 10px; font: 600 12px 'Inter', sans-serif; cursor: pointer;
+    }
+    button:hover { background: #334155; }
+    button.sm { padding: 4px 8px; font-size: 11px; }
+    button.g { background: rgba(255,255,255,.06); }
+    input, select {
+      background: #0b0f19; color: #f8fafc; border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px; padding: 6px 10px; font: 12px 'Inter', sans-serif;
+    }
+    .mut { color: var(--mut); }
+    .sm { font-size: 12px; }
+  </style>
 </head>
 <body>
-<nav class="cu-rail" aria-label="Navegação Global">
-  <div class="cu-rail-logo" onclick="if(window.kobaGo)window.kobaGo('hq')" title="Koba HQ">K</div>
-  <button class="cu-rbtn on" data-rail="hq" onclick="if(window.kobaGo)window.kobaGo('hq')" title="Consciência & Dados">🌌</button>
-  <button class="cu-rbtn" data-rail="clickup" onclick="if(window.kobaGo)window.kobaGo('clickup')" title="ClickUp · Lista & Kanban">📌</button>
-  <button class="cu-rbtn" data-rail="fabrica" onclick="if(window.kobaGo)window.kobaGo('fabrica')" title="Empresa 3D + Fábrica">🏢</button>
-  <button class="cu-rbtn" data-rail="obstinate" onclick="if(window.kobaGo)window.kobaGo('obstinate')" title="Carteira de Clientes">👥</button>
-  <button class="cu-rbtn" data-rail="trafego" onclick="if(window.kobaGo)window.kobaGo('trafego')" title="Tráfego & Anúncios">📊</button>
-  <button class="cu-rbtn" data-rail="b2b" onclick="if(window.kobaGo)window.kobaGo('b2b')" title="Prospecção B2B">🎯</button>
-  <div class="cu-rail-sep"></div>
-  <button class="cu-rbtn" data-rail="brain" onclick="if(window.kobaGo)window.kobaGo('brain')" title="Cérebro Koba">🧠</button>
-  <button class="cu-rbtn" data-rail="startup" onclick="if(window.kobaGo)window.kobaGo('startup')" title="Inovação & n8n">⚡</button>
-  <div class="cu-rail-bot">
-    <button class="cu-rbtn" onclick="if(window.kobaOpenCmd)window.kobaOpenCmd()" title="Comando Rápido (Ctrl+K)">⌘</button>
-    <button class="cu-rbtn" onclick="if(window.KOBA_JARVIS)window.KOBA_JARVIS.open()" title="JARVIS IA">🤖</button>
-  </div>
-</nav>
-<aside class="cu-side" id="cuSide">
-  <div class="cu-brand">
-    <div>
-      <div class="cu-ws">Koba HQ <span style="color:var(--pri);font-size:11px">4.0</span></div>
-      <div class="cu-ws-sub">MÉTODO KOBA · ONLINE</div>
-    </div>
-  </div>
-  <div class="cu-search-wrap">
-    <input class="cu-search" id="cuSearch" placeholder="🔍 Ir para espaço ou cliente...">
-  </div>
-  <div class="cu-nav" id="cuNav">
-    <div class="cu-sec">Visão Geral</div>
-    <button class="cu-item on" data-cu="hq"><span class="cu-ic">🌌</span><span class="cu-lb">Consciência & Dados</span></button>
-    <button class="cu-item" data-cu="clickup"><span class="cu-ic">📌</span><span class="cu-lb">ClickUp · Lista & Kanban</span></button>
-    <button class="cu-item" data-cu="fabrica"><span class="cu-ic">🏢</span><span class="cu-lb">Empresa 3D + Fábrica</span></button>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>AI City 3D — Instagram Content Studio</h1>
+          <span>Cidade 3D interativa com agentes autônomos operando produção de conteúdo para Instagram</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="pill ok">CITY 3D ONLINE</span>
+        <span class="pill ig">PRODUÇÃO DE CONTEÚDO · INSTAGRAM</span>
+        <span class="pill">OPEN SOURCE · MIT</span>
+      </div>
+    </header>
 
-    <div class="cu-sec">Pastas · Clientes (13)</div>
-    <button class="cu-item" data-cu="obstinate"><span class="cu-ic">👥</span><span class="cu-lb">Carteira & Contas</span><span class="cu-cnt" id="cuCliCnt">13</span></button>
-    <div id="cuClientFolders" style="max-height:190px;overflow:auto;margin-bottom:4px"></div>
-
-    <div class="cu-sec">Espaços da Empresa</div>
-    <button class="cu-item" data-cu="trafego"><span class="cu-ic">📊</span><span class="cu-lb">Tráfego & Anúncios</span></button>
-    <button class="cu-item" data-cu="b2b"><span class="cu-ic">🎯</span><span class="cu-lb">Prospecção B2B</span></button>
-    <button class="cu-item" data-cu="koba"><span class="cu-ic">🧭</span><span class="cu-lb">Método Koba & Nexo</span></button>
-    <button class="cu-item" data-cu="rot"><span class="cu-ic">📋</span><span class="cu-lb">Rotina & Pendências</span><span class="cu-cnt" id="cuPendCnt">0</span></button>
-    <button class="cu-item" data-cu="conc"><span class="cu-ic">⚖️</span><span class="cu-lb">Financeiro · Conciliação</span></button>
-    <button class="cu-item" data-cu="rep"><span class="cu-ic">💰</span><span class="cu-lb">Financeiro · Repasse</span></button>
-    <button class="cu-item" data-cu="rel"><span class="cu-ic">📁</span><span class="cu-lb">Relatórios & Arquivos</span></button>
-
-    <div class="cu-sec">Inteligência & Inovação</div>
-    <button class="cu-item" data-cu="brain"><span class="cu-ic">🧠</span><span class="cu-lb">Cérebro Koba</span></button>
-    <button class="cu-item" data-cu="startup"><span class="cu-ic">🚀</span><span class="cu-lb">Inovação & Módulos (Lab)</span></button>
-    <button class="cu-item" data-cu="log"><span class="cu-ic">🕒</span><span class="cu-lb">Registro de Atividades</span></button>
-  </div>
-  <div class="cu-side-foot">
-    <button class="b sm" style="width:100%" onclick="if(window.KOBA_JARVIS)window.KOBA_JARVIS.open()">🤖 Abrir JARVIS IA</button>
-  </div>
-</aside>
-<div class="cu-main-wrap">
-<header>
-  <script src="demo-mock.js"></script>
-  <div class="row">
-    <button class="cu-mob-btn" id="cuMobBtn">☰</button>
-    <h1><span class="dot"></span> <span id="cuTitle">Consciência & Dados</span></h1>
-    <button class="b sm" id="swHQ" style="display:none">🌌 Consciência & Dados</button>
-    <button class="g sm" id="swFab" style="display:none">🏢 Empresa 3D</button>
-  </div>
-  <nav id="nav"></nav>
-  <div class="row">
-    <button class="kbd-btn" onclick="if(window.kobaOpenCmd)window.kobaOpenCmd()">🔍 Ir para... <span class="kbd">Ctrl K</span></button>
-    <button class="g sm" id="cuThemeBtn" title="Alternar tema Escuro / Claro">🌙 Escuro</button>
-    <button class="b sm" onclick="if(window.kobaGo)window.kobaGo('clickup')">+ Tarefa</button>
-    <span class="pill" id="pPend">Pendências: 0</span>
-    <span class="pill" id="pTimer">00:00</span>
-  </div>
-</header>
-<main>
-
-<section id="t-clickup"><div id="mod-clickup"></div></section>
-<section id="t-hq" class="on">
-  <div class="fc-toolbar" style="background:#080c14;border-color:#1e293b;padding:10px 14px">
-    <div class="row">
-      <b style="font:800 13px monospace;letter-spacing:.08em;color:#a3e635">KOBA SKILLTREE</b>
-      <div class="row" style="background:#0d1320;border:1px solid #1e293b;border-radius:99px;padding:3px;gap:2px">
-        <button class="g sm" id="skBtn-mapa" style="border:0;border-radius:99px;padding:5px 14px">MAPA</button>
-        <button class="g sm" id="skBtn-dashboard" style="border:0;border-radius:99px;padding:5px 14px">DASHBOARD · DADOS REAIS</button>
-        <button class="g sm" id="skBtn-lista" style="border:0;border-radius:99px;padding:5px 14px">LISTA</button>
+    <div id="empWrap" style="position:relative;overflow:hidden;border:1px solid #282e40;border-radius:16px;background:#05080e;height:72vh;min-height:560px">
+      <div style="position:absolute;top:12px;left:12px;right:12px;z-index:4;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:rgba(10,13,22,.84);backdrop-filter:blur(10px);border:1px solid rgba(123,104,238,.32);padding:8px 14px;border-radius:12px;pointer-events:none">
+        <div class="row" style="gap:10px">
+          <span style="display:inline-flex;align-items:center;gap:6px;font:800 11px 'JetBrains Mono',monospace;color:#86efac"><span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e"></span>AI CITY 3D</span>
+          <span style="background:rgba(236,72,153,.2);border:1px solid #ec4899;color:#fbcfe8;padding:2px 8px;border-radius:6px;font:700 11px 'JetBrains Mono',monospace">REELS · CARROSSÉIS · STORIES</span>
+          <span style="background:rgba(245,158,11,.2);border:1px solid #f59e0b;color:#fde68a;padding:2px 8px;border-radius:6px;font:700 11px 'JetBrains Mono',monospace">AGENTES IA OPERANDO</span>
+        </div>
+        <span style="font:700 11px 'JetBrains Mono',monospace;color:#a3e635">ESTÚDIO DE CONTEÚDO INSTAGRAM</span>
+      </div>
+      <canvas id="empCanvas" style="width:100%;height:100%;display:block"></canvas>
+      <div style="position:absolute;left:12px;bottom:10px;background:rgba(5,8,14,.84);backdrop-filter:blur(8px);border:1px solid rgba(163,230,53,.28);padding:5px 11px;border-radius:8px;font-size:11px;color:#cbd5e1;pointer-events:none">
+        🏙️ Cidade 3D + Agentes de Conteúdo Instagram · Rodinha: Zoom · Arraste: Girar/Mover · Clique no agente ou distrito para acompanhar
       </div>
     </div>
-    <div class="row">
-      <input id="skSearch" placeholder="🔍 Buscar nó / agente / skill..." style="width:210px;border-radius:99px;background:#0d1320;border-color:#1e293b">
-      <button class="g sm" id="hqZoomOut" title="Diminuir zoom">−</button>
-      <span class="pill" id="hqZoomVal">100%</span>
-      <button class="g sm" id="hqZoomIn" title="Aumentar zoom">+</button>
-      <button class="g sm" id="hqZoomAll">Enquadrar</button>
-      <button class="b sm" style="background:#a3e635;color:#06090f;font-weight:800" onclick="if(window.KOBA_JARVIS)window.KOBA_JARVIS.open()">🤖 JARVIS</button>
-    </div>
+
+    <div class="card" id="empSectorBar" style="margin-top:12px;border-color:#1e293b"></div>
   </div>
-  <div id="hqMapGrid" class="grid g2" style="grid-template-columns:1fr 330px;align-items:start">
-    <div id="hqWrap" style="position:relative;overflow:hidden;border:1px solid #1e293b;border-radius:14px;background:#06090f;height:620px;cursor:grab">
-      <canvas id="hqCanvas" style="width:100%;height:100%;display:block"></canvas>
-      <div style="position:absolute;left:12px;bottom:10px;background:rgba(6,9,15,.82);backdrop-filter:blur(6px);border:1px solid rgba(163,230,53,.25);padding:5px 10px;border-radius:8px;font-size:11px;color:#cbd5e1;pointer-events:none">
-        🔍 Rodinha: Zoom HD · Arraste: Mover · Clique no nó ou andar: Inspecionar · Duplo clique: Abrir módulo
-      </div>
-    </div>
-    <div class="card" id="hqInspector" style="position:sticky;top:72px"></div>
-  </div>
-  <div id="hqDashView" style="display:none"></div>
-  <div id="hqListView" style="display:none"></div>
-</section>
 
-<section id="t-fabrica">
-  <div class="fc-toolbar" style="background:#080c14;border-color:#1e293b">
-    <div class="row">
-      <b style="font:800 12px monospace;color:#a3e635">EMPRESA 3D UNIFICADA</b>
-      <button class="g sm" id="empZoomOut" title="Diminuir">−</button>
-      <span class="pill" id="empZoomVal">100%</span>
-      <button class="g sm" id="empZoomIn" title="Aumentar">+</button>
-      <button class="g sm" id="empZoomAll">Enquadrar</button>
-      <button class="g sm" id="fcBtnAgents">Agentes IG</button>
-    </div>
-    <div class="row">
-      <span class="fc-pill ok" id="fcStatusBadge">Fábrica 2º plano ATIVO</span>
-      <button class="g sm" id="fcBtnToggle">⏸ Pausar fábrica</button>
-    </div>
-  </div>
-  <div id="empWrap" style="position:relative;overflow:hidden;border:1px solid #282e40;border-radius:14px;background:#05080e;height:590px">
-    <div style="position:absolute;top:12px;left:12px;right:12px;z-index:4;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:rgba(10,13,22,.86);backdrop-filter:blur(10px);border:1px solid rgba(123,104,238,.35);padding:8px 14px;border-radius:12px;pointer-events:none">
-      <div class="row" style="gap:10px">
-        <span style="display:inline-flex;align-items:center;gap:6px;font:800 11px monospace;color:#86efac"><span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e"></span>KOBA HQ ONLINE</span>
-        <span style="background:rgba(59,130,246,.22);border:1px solid #3b82f6;color:#93c5fd;padding:2px 8px;border-radius:6px;font:700 11px monospace">CLIENTES · 13 ativos</span>
-        <span style="background:rgba(168,85,247,.22);border:1px solid #a855f7;color:#e9d5ff;padding:2px 8px;border-radius:6px;font:700 11px monospace">FÁBRICA IG · HyperFrames</span>
-        <span style="background:rgba(245,158,11,.22);border:1px solid #f59e0b;color:#fde68a;padding:2px 8px;border-radius:6px;font:700 11px monospace">AGENTES · 7 no ar</span>
-      </div>
-      <span style="font:700 11px monospace;color:#a3e635">@ONATHANKOBA · OPERAÇÃO AO VIVO</span>
-    </div>
-    <canvas id="empCanvas" style="width:100%;height:100%;display:block"></canvas>
-    <div style="position:absolute;left:12px;bottom:10px;background:rgba(5,8,14,.84);backdrop-filter:blur(8px);border:1px solid rgba(163,230,53,.28);padding:5px 11px;border-radius:8px;font-size:11px;color:#cbd5e1;pointer-events:none">
-      🏢 Escritório + Fábrica do Instagram em 1 Empresa 3D · Rodinha: Zoom HD · Arraste: Mover · Clique no setor: Inspecionar · Duplo clique: Abrir
-    </div>
-  </div>
-  <div class="card" id="empSectorBar" style="margin-top:10px;border-color:#1e293b"></div>
-  <!-- Canvas legado oculto para manter compatibilidade com factory-ui.js -->
-  <div style="display:none"><canvas id="fcCanvas" width="1296" height="656"></canvas><button id="fcZoomOut"></button><button id="fcZoomIn"></button><button id="fcZoomAll"></button><button id="fcBtnBuild"></button><div id="fcHint"></div></div>
-  <div class="fc-panel" id="fcPanel" style="margin-top:12px"></div>
-</section>
-<section id="t-office">
-  <div class="grid g2">
-    <div><canvas id="cv" width="840" height="540"></canvas>
-      <div class="mut sm" style="margin-top:6px">Cada sala é uma área do seu ecossistema (Apex Commerce Demo, Tráfego, Obstinate, Método Koba, Prospecção B2B e Fábrica). O bonequinho trabalha quando há tarefa ou alerta aberto e descansa no café quando está tudo em dia. Clique numa sala para abrir a tela dela.</div></div>
-    <div class="grid">
-      <div class="card"><h3>Hoje</h3><div class="row"><span class="kpi" id="kDone">0/0</span><span class="mut sm">itens da rotina feitos</span></div><div class="bar" style="margin-top:8px"><i id="kBar" style="width:0"></i></div></div>
-      <div class="card"><h3>Pendências abertas</h3><div class="kpi" id="kPend">0</div><div class="mut sm" id="kPendTxt">Nenhuma pendência.</div></div>
-      <div class="card"><h3>Última atividade</h3><div class="sm" id="kLast">—</div></div>
-      <div class="card"><h3>Agente selecionado</h3><div id="kAgent" class="sm mut">Clique num bonequinho.</div></div>
-    </div>
-  </div>
-</section>
-
-<section id="t-conc">
-  <div class="grid g4" id="uploads"></div>
-  <div class="card" style="margin-top:12px">
-    <div class="row">
-      <button class="b" id="bRun">Conciliar agora</button>
-      <button class="g" id="bDemo">Carregar dados de exemplo</button>
-      <span class="mut sm">Janela de horário (min)</span><input id="inWin" type="number" value="90" style="width:70px">
-      <span class="mut sm">Tolerância de valor (R$)</span><input id="inTol" type="number" step="0.01" value="0.02" style="width:70px">
-      <span id="cStatus" class="mut sm"></span>
-    </div>
-    <div class="mut sm" style="margin-top:6px">Regra: 1º vale o GA4 por número do pedido. Se não tiver, tenta Meta/Google por valor (com ou sem frete) dentro da janela de horário. O que sobrar fica “Em conferência”.</div>
-  </div>
-  <div id="cResult"></div>
-</section>
-
-<section id="t-rep">
-  <div class="card"><div class="row">
-    <span>Percentual padrão do parceiro dono do canal</span><input id="rPct" type="number" value="50" style="width:70px">%
-    <span class="mut sm">Dono do Meta Ads:</span><select id="rOwnM"><option>Marcelo</option><option>Nathan</option></select>
-    <span class="mut sm">Dono do Google Ads:</span><select id="rOwnG"><option>Nathan</option><option>Marcelo</option></select>
-    <button class="g" id="bRep">Recalcular</button>
-  </div><div class="mut sm" style="margin-top:6px">Atribuição compartilhada (Meta / Google) divide em partes iguais. Marque “Black” nos pedidos elegíveis para aplicar os cenários 50%, 45%, 42% e 40%. Confira essas regras com o contrato antes de pagar alguém.</div></div>
-  <div id="rResult"></div>
-</section>
-
-<section id="t-rot">
-  <div class="grid g2">
-    <div class="card"><h3>Rotina do dia <span class="mut sm" id="rotDate"></span></h3><div id="checks"></div></div>
-    <div class="grid">
-      <div class="card"><h3>Pendências</h3>
-        <div class="row"><input id="pdText" placeholder="Ex.: Pedido 4935 sem origem" style="flex:1;min-width:140px"><button class="b" id="pdAdd">Adicionar</button></div>
-        <div id="pdList" style="margin-top:8px"></div></div>
-    </div>
-  </div>
-</section>
-
-<section id="t-rel">
-  <div class="card"><div class="row"><h3 style="margin:0">Biblioteca de relatórios</h3>
-    <select id="fPasta"><option value="">Todas as pastas</option></select><input id="fBusca" placeholder="Buscar pelo nome"><span class="mut sm" id="fInfo"></span></div></div>
-  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Pasta</th><th>Arquivo</th><th>Atualizado</th><th>Tamanho</th></tr></thead><tbody id="fBody"></tbody></table></div>
-</section>
-
-<section id="t-obstinate"><div id="mod-obstinate"></div></section>
-<section id="t-koba"><div id="mod-koba"></div></section>
-<section id="t-b2b"><div id="mod-b2b"></div></section>
-<section id="t-trafego"><div id="mod-trafego"></div></section>
-<section id="t-brain"><div id="mod-brain"></div></section>
-<section id="t-startup"><div id="mod-startup"></div></section>
-
-<section id="t-log"><div class="card"><h3>Registro de atividade (ao vivo)</h3><div class="log" id="logBox"></div></div></section>
-</main>
-<div class="fc-modal" id="fcModal"></div>
-<div class="toast" id="toast"></div>
-
-<script src="lib.js"></script>
-<script src="factory-ui.js"></script>
-<script src="modules-ui.js"></script>
-<script src="hq-ui.js"></script>
-<script src="city-modes.js"></script>
-<script src="city-archviz.js"></script>
-<script src="city-humans.js"></script>
-<script src="empresa3d-ui.js"></script>
-<script src="jarvis-ui.js"></script>
-<script src="clickup-ui.js"></script>
-<script>
-const $=s=>document.querySelector(s);
-const TABS=[
- ['hq','Escritório 2D'],
- ['koba','Diretoria · Método Koba'],
- ['trafego','Marketing · Tráfego'],
- ['b2b','Vendas · B2B'],
- ['obstinate','Carteira de Clientes'],
- ['conc','Financeiro · Conciliação'],
- ['rep','Repasses'],
- ['rot','Operação · Rotina'],
- ['rel','Relatórios'],
- ['brain','🧠 Cérebro Koba'],
- ['startup','🚀 Startup Lab'],
- ['log','Atividade']
-];
-const ROOMS=[
- {id:'conc',label:'Conciliação Apex Commerce Demo',agent:'Conciliadora',color:'#3b82f6',tab:'conc'},
- {id:'trafego',label:'Sentinela de Tráfego',agent:'Sentinela Ads',color:'#06b6d4',tab:'trafego'},
- {id:'rep',label:'Repasse & Contrato',agent:'Contadora',color:'#10b981',tab:'rep'},
- {id:'obstinate',label:'Plataforma Obstinate',agent:'Gestor Contas',color:'#6366f1',tab:'obstinate'},
- {id:'koba',label:'Método Koba & Nexo',agent:'Estrategista',color:'#f59e0b',tab:'koba'},
- {id:'b2b',label:'Prospecção B2B & CRM',agent:'Prospector B2B',color:'#8b5cf6',tab:'b2b'},
- {id:'cont',label:'Fábrica & Real Oficial',agent:'Criadora',color:'#ec4899',tab:'fabrica'},
- {id:'pend',label:'Pendências',agent:'Detetive',color:'#ef4444',tab:'rot'},
- {id:'rel',label:'Relatórios & PDFs',agent:'Analista',color:'#14b8a6',tab:'rel'}
-];
-const ITEMS=[
- {id:'i1',room:'conc',t:'Baixar as vendas da Nuvemshop (CSV)',p:null},
- {id:'i2',room:'conc',t:'Puxar do GA4 pedido × origem do dia',p:'Use o Supermetrics para puxar do GA4 as transações do dia (ID do pedido e origem/mídia) e me devolva em CSV para a aba Conciliação do Koba Ops.'},
- {id:'i3',room:'trafego',t:'Checar anomalias de ROAS, CPA, CTR e CPM (Sentinela Ads)',p:'Use o Supermetrics para verificar anomalias de ontem vs 7 dias nas campanhas de Meta Ads e Google Ads (Apex Commerce Demo e clientes Obstinate).'},
- {id:'i4',room:'conc',t:'Conciliar pedidos (aba Conciliação)',p:null},
- {id:'i5',room:'pend',t:'Resolver pedidos “Em conferência”',p:null},
- {id:'i6',room:'rep',t:'Conferir liberação no Payment Gateway (lotes)',p:null},
- {id:'i7',room:'rep',t:'Atualizar o repasse Nathan e Marcelo',p:null},
- {id:'i8',room:'rel',t:'Gerar o relatório do dia (planilha ou PDF)',p:'Gere o relatório do dia da Apex Commerce Demo com vendas conciliadas, gasto por canal e repasse, em planilha e PDF.'},
- {id:'i9',room:'cont',t:'Conferir a agenda do @onathankoba (custo zero)',p:'Consulte a agenda de cortes do Real Oficial do @onathankoba, sem custo, e me diga o próximo horário livre.'},
- {id:'i10',room:'obstinate',t:'Revisar painel de clientes da Obstinate',p:null},
- {id:'i11',room:'koba',t:'Atualizar diagnósticos e planos do Método Koba & Nexo',p:null},
- {id:'i12',room:'b2b',t:'Avançar leads qualificados na Prospecção B2B',p:null}
-];
-let S={checks:{},pend:[],log:[],cfg:{}};
-window.KOBA_STATE=S;
-let REC=null, RAW={vendas:null,ga4:null,meta:null,google:null}, MAP={};
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let tmr=null;function save(){clearTimeout(tmr);tmr=setTimeout(()=>fetch('/api/state',{method:'POST',body:JSON.stringify(S)}),300)}
-window.kobaSave=save;
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)}
-window.kobaToast=toast;
-function log(m){S.log.unshift({t:new Date().toISOString(),m});S.log=S.log.slice(0,200);save();renderLog();renderOfficeInfo()}
-window.kobaLog=log;
-const hhmm=iso=>new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-
-/* ---------- abas (Navegação ClickUp) ---------- */
-const CU_TITLES={hq:'Consciência & Dados',clickup:'ClickUp · Lista, Kanban & Calendário',fabrica:'Empresa 3D + Fábrica de Conteúdo',obstinate:'Carteira de Clientes & Contas',trafego:'Tráfego & Anúncios',b2b:'Prospecção B2B',koba:'Método Koba & Nexo',rot:'Rotina & Pendências',conc:'Financeiro · Conciliação',rep:'Financeiro · Repasse',rel:'Relatórios & Arquivos',brain:'Cérebro Koba',startup:'Inovação & Módulos (Empresa)',log:'Registro de Atividades',office:'Escritório 2D'};
-function go(id){
-  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+id));
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
-  document.querySelectorAll('#cuNav .cu-item').forEach(b=>b.classList.toggle('on',b.dataset.cu===id));
-  document.querySelectorAll('.cu-rail [data-rail]').forEach(b=>b.classList.toggle('on',b.dataset.rail===id));
-  const ttl=$('#cuTitle');if(ttl)ttl.textContent=CU_TITLES[id]||'Koba HQ';
-  const side=$('#cuSide');if(side)side.classList.remove('open');
-  if(id==='rel')loadFiles();
-  if(id==='rep')renderRep();
-  if(id==='clickup'&&window.KOBA_CLICKUP)window.KOBA_CLICKUP.render();
-  if(id==='fabrica'&&window.KOBA_EMPRESA_3D)setTimeout(()=>window.KOBA_EMPRESA_3D.fit(),40);
-  if(id==='brain'&&window.KOBA_HQ)window.KOBA_HQ.renderBrain();
-  if(id==='startup'&&window.KOBA_JARVIS)window.KOBA_JARVIS.renderStartup();
-  if(window.KOBA_MODULES)window.KOBA_MODULES.renderTab(id);
-}
-window.kobaGo=go;
-$('#swHQ').onclick=()=>go('hq');
-$('#swFab').onclick=()=>go('fabrica');
-if($('#cuMobBtn'))$('#cuMobBtn').onclick=()=>$('#cuSide').classList.toggle('open');
-(function(){
-  const tb=$('#cuThemeBtn'); if(!tb)return;
-  const apply=m=>{document.body.classList.toggle('cu-light',m==='light');tb.textContent=m==='light'?'☀️ Claro':'🌙 Escuro';localStorage.setItem('koba_theme',m);};
-  apply(localStorage.getItem('koba_theme')||'dark');
-  tb.onclick=()=>apply(document.body.classList.contains('cu-light')?'dark':'light');
-})();
-document.querySelectorAll('#cuNav .cu-item').forEach(b=>b.onclick=()=>go(b.dataset.cu));
-if($('#cuSearch'))$('#cuSearch').oninput=e=>{
-  const q=e.target.value.toLowerCase().trim();
-  document.querySelectorAll('#cuNav .cu-item').forEach(b=>{
-    b.style.display=!q||b.textContent.toLowerCase().includes(q)?'flex':'none';
-  });
-};
-$('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));go('hq');
-
-/* ---------- rotina ---------- */
-const dayChecks=()=>S.checks[today()]=S.checks[today()]||{};
-function pendCount(room){let n=ITEMS.filter(i=>i.room===room&&!dayChecks()[i.id]).length;if(room==='pend')n+=S.pend.filter(p=>!p.done).length;if(window.KOBA_MODULES)n+=window.KOBA_MODULES.extraPendCount(room);return n}
-function renderRot(){
-  $('#rotDate').textContent='· '+new Date().toLocaleDateString('pt-BR');
-  $('#checks').innerHTML=ITEMS.map(i=>`<div class="check"><input type="checkbox" data-i="${i.id}" ${dayChecks()[i.id]?'checked':''}><div><div class="${dayChecks()[i.id]?'done':''}">${i.t}</div>${i.p?`<button class="g sm" data-p="${i.id}" style="margin-top:4px">Copiar pedido para o Antigravity</button>`:''}</div></div>`).join('');
-  document.querySelectorAll('#checks input').forEach(c=>c.onchange=()=>{dayChecks()[c.dataset.i]=c.checked;const it=ITEMS.find(x=>x.id===c.dataset.i);log((c.checked?'Feito: ':'Reaberto: ')+it.t);renderAll()});
-  document.querySelectorAll('#checks [data-p]').forEach(b=>b.onclick=()=>{const it=ITEMS.find(x=>x.id===b.dataset.p);navigator.clipboard.writeText(it.p);toast('Pedido copiado. Cole na conversa do Antigravity.')});
-  $('#pdList').innerHTML=S.pend.length?S.pend.map((p,i)=>`<div class="check"><input type="checkbox" data-pd="${i}" ${p.done?'checked':''}><div class="${p.done?'done':''}">${p.t}<div class="mut sm">${hhmm(p.at)}</div></div></div>`).join(''):'<div class="mut sm">Nenhuma pendência.</div>';
-  document.querySelectorAll('#pdList input').forEach(c=>c.onchange=()=>{S.pend[c.dataset.pd].done=c.checked;log((c.checked?'Pendência resolvida: ':'Pendência reaberta: ')+S.pend[c.dataset.pd].t);renderAll()});
-}
-$('#pdAdd').onclick=()=>{const v=$('#pdText').value.trim();if(!v)return;S.pend.unshift({t:v,at:new Date().toISOString(),done:false});$('#pdText').value='';log('Pendência criada: '+v);renderAll()};
-
-/* ---------- uploads e conciliação ---------- */
-const KINDS=[
- {k:'vendas',label:'1. Vendas da Nuvemshop',hint:'CSV de vendas (aceita o arquivo original com ; e acentos)',fields:[['id','Número do pedido',/n[uú]mero|pedido|order/i],['date','Data',/^data|date/i],['status','Status do pagamento',/status/i],['total','Total',/^total$|total pago|valor total/i],['freight','Frete',/frete|shipping/i],['net','Total líquido',/l[ií]quido|net/i]]},
- {k:'ga4',label:'2. GA4 (pedido × origem)',hint:'CSV com ID da transação e origem/mídia',fields:[['id','ID do pedido',/transa|pedido|order|id/i],['source','Origem / mídia',/origem|source|m[ií]dia|medium/i]]},
- {k:'meta',label:'3. Compras do Meta Ads',hint:'CSV com valor e data/hora (opcional)',fields:[['value','Valor',/valor|value|purchase|compra/i],['date','Data/hora',/data|date|hora|time/i]]},
- {k:'google',label:'4. Conversões do Google Ads',hint:'CSV com valor e data/hora (opcional)',fields:[['value','Valor',/valor|value|conv/i],['date','Data/hora',/data|date|hora|time/i]]}];
-function buildUploads(){
-  $('#uploads').innerHTML=KINDS.map(K=>`<div class="card"><h3>${K.label}</h3><div class="mut sm">${K.hint}</div>
-   <div class="row" style="margin:8px 0"><label class="b">Escolher arquivo<input type="file" accept=".csv,.txt" data-k="${K.k}"></label><span class="sm mut" id="st-${K.k}">Nada carregado</span></div>
-   <div id="map-${K.k}" class="sm"></div></div>`).join('');
-  document.querySelectorAll('#uploads input[type=file]').forEach(f=>f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{let t=r.result;loadRaw(f.dataset.k,t,file.name)};r.readAsText(file,'windows-1252')})
-}
-function loadRaw(k,text,name){
-  const p=KO.parseCSV(text);RAW[k]=p;const K=KINDS.find(x=>x.k===k);MAP[k]=MAP[k]||{};
-  $('#st-'+k).textContent=(name||'exemplo')+' · '+p.data.length+' linhas';
-  $('#map-'+k).innerHTML=K.fields.map(([f,l,re])=>{const g=p.headers.find(h=>re.test(h));MAP[k][f]=g||'';return `<div class="row" style="margin-top:4px"><span style="min-width:120px" class="mut">${l}</span><select data-k="${k}" data-f="${f}"><option value="">(não usar)</option>${p.headers.map(h=>`<option ${h===g?'selected':''}>${h}</option>`).join('')}</select></div>`}).join('');
-  document.querySelectorAll(`#map-${k} select`).forEach(s=>s.onchange=()=>MAP[k][s.dataset.f]=s.value);
-  log('Arquivo carregado: '+(name||'exemplo')+' ('+K.label.slice(3)+')');
-}
-function cols(k,row,f){const h=MAP[k][f];return h?row[h]:''}
-$('#bDemo').onclick=()=>{const d=KO.demo();loadRaw('vendas',d.vendas,'EXEMPLO-vendas.csv');loadRaw('ga4',d.ga4,'EXEMPLO-ga4.csv');loadRaw('meta',d.meta,'EXEMPLO-meta.csv');loadRaw('google',d.google,'EXEMPLO-google.csv');toast('Dados de exemplo (fictícios) carregados. Clique em Conciliar agora.')};
-$('#bRun').onclick=()=>{
-  if(!RAW.vendas){toast('Carregue ao menos o arquivo de vendas.');return}
-  const orders=RAW.vendas.data.map(r=>{const st=cols('vendas',r,'status');return{id:cols('vendas',r,'id'),date:KO.parseDate(cols('vendas',r,'date')),total:KO.num(cols('vendas',r,'total')),freight:KO.num(cols('vendas',r,'freight')),net:KO.num(cols('vendas',r,'net')),paid:st?/confirm|pago|paid|aprov/i.test(st):true}}).filter(o=>o.id);
-  const ga4=RAW.ga4?RAW.ga4.data.map(r=>({id:cols('ga4',r,'id'),source:cols('ga4',r,'source')})):[];
-  const lst=k=>RAW[k]?RAW[k].data.map(r=>({value:KO.num(cols(k,r,'value')),date:KO.parseDate(cols(k,r,'date'))})).filter(x=>x.value>0):[];
-  REC=KO.reconcile({orders,ga4,meta:lst('meta'),google:lst('google'),windowMin:+$('#inWin').value||90,tol:+$('#inTol').value||0.02});
-  const conf=REC.rows.filter(r=>r.channel==='Em conferência').length;
-  log('Conciliação feita: '+REC.rows.length+' pedidos pagos, '+conf+' em conferência');
-  const c=dayChecks();c.i4=true;renderAll();renderConc();renderRep();
-};
-function chip(c){const cl=/Meta/.test(c)&&!/Google/.test(c)?'c-Meta':/Google/.test(c)&&!/Meta/.test(c)?'c-Google':c==='Em conferência'?'c-conf':'c-ok';return `<span class="chip ${cl}">${c}</span>`}
-function renderConc(){
-  if(!REC){$('#cResult').innerHTML='';return}
-  const sm=Object.entries(REC.summary).sort((a,b)=>b[1].total-a[1].total);
-  const conf=REC.rows.filter(r=>r.channel==='Em conferência');
-  const warn=[];
-  if(REC.orphans.length)warn.push(`GA4 tem ${REC.orphans.length} pedido(s) que não estão nas vendas pagas: ${REC.orphans.join(', ')}`);
-  if(REC.skipped)warn.push(`${REC.skipped} pedido(s) ignorado(s) por não estarem com pagamento confirmado`);
-  if(REC.unusedMeta)warn.push(`${REC.unusedMeta} compra(s) do Meta sem pedido correspondente`);
-  if(REC.unusedGoogle)warn.push(`${REC.unusedGoogle} conversão(ões) do Google sem pedido correspondente`);
-  const flags=REC.rows.filter(r=>r.flags.length).length;if(flags)warn.push(`${flags} pedido(s) com disputa de atribuição (veja a coluna Alertas)`);
-  $('#cResult').innerHTML=`<div class="grid g4" style="margin:12px 0">${sm.map(([c,v])=>`<div class="card"><div>${chip(c)}</div><div class="kpi">${KO.fmt(v.total)}</div><div class="mut sm">${v.n} pedido(s) · base sem frete ${KO.fmt(v.base)}</div></div>`).join('')}</div>
-   ${warn.length?`<div class="card" style="border-color:#b45309;margin-bottom:12px"><h3>Atenção</h3>${warn.map(w=>`<div class="sm">• ${w}</div>`).join('')}</div>`:''}
-   <div class="row" style="margin-bottom:8px"><button class="g" id="bCsv">Baixar resultado (CSV)</button>${conf.length?`<button class="g" id="bPend">Enviar ${conf.length} “Em conferência” para as pendências</button>`:''}</div>
-   <div class="scroll"><table><thead><tr><th>Pedido</th><th>Data</th><th>Total</th><th>Canal</th><th>Evidência</th><th>Confiança</th><th>Alertas</th></tr></thead><tbody>${REC.rows.map(r=>`<tr><td>#${r.id}</td><td>${r.date?r.date.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</td><td>${KO.fmt(r.total)}</td><td>${chip(r.channel)}</td><td>${r.evidence}</td><td>${r.conf}</td><td>${r.flags.join('; ')}</td></tr>`).join('')}</tbody></table></div>`;
-  $('#bCsv').onclick=()=>{const L=['Pedido;Data;Total;Frete;Base sem frete;Canal;Evidência;Confiança;Alertas',...REC.rows.map(r=>[r.id,r.date?r.date.toLocaleString('pt-BR'):'',r.total,r.freight,r.base.toFixed(2),r.channel,r.evidence,r.conf,r.flags.join(' | ')].join(';'))];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+L.join('\n')],{type:'text/csv'}));a.download='conciliacao-'+today()+'.csv';a.click();log('Resultado da conciliação baixado');};
-  if($('#bPend'))$('#bPend').onclick=()=>{conf.forEach(r=>{const t='Pedido #'+r.id+' ('+KO.fmt(r.total)+') sem origem confirmada';if(!S.pend.some(p=>p.t===t&&!p.done))S.pend.unshift({t,at:new Date().toISOString(),done:false})});log(conf.length+' pedido(s) enviados para as pendências');renderAll();toast('Pendências criadas.')};
-}
-
-/* ---------- repasse ---------- */
-function renderRep(){
-  if(!REC){$('#rResult').innerHTML='<div class="card" style="margin-top:12px">Faça a conciliação primeiro (aba Conciliação).</div>';return}
-  const own={'Meta Ads':$('#rOwnM').value,'Google Ads':$('#rOwnG').value};
-  S.cfg.black=S.cfg.black||{};
-  const R=KO.repasse(REC.rows,{pct:+$('#rPct').value||50,owners:own,black:S.cfg.black});
-  const row=(l,t)=>`<tr><td>${l}</td><td>${KO.fmt(t.Marcelo)}</td><td>${KO.fmt(t.Nathan)}</td><td>${KO.fmt(t.semDono)}</td></tr>`;
-  const base=REC.rows.reduce((a,r)=>a+r.base,0);
-  $('#rResult').innerHTML=`<div class="grid g4" style="margin:12px 0"><div class="card"><h3>Base total sem frete</h3><div class="kpi">${KO.fmt(base)}</div><div class="mut sm">${REC.rows.length} pedidos pagos</div></div></div>
-  <div class="scroll" style="max-height:none;margin-bottom:12px"><table><thead><tr><th>Cenário</th><th>Marcelo</th><th>Nathan</th><th>Sem dono (em conferência/outros)</th></tr></thead><tbody>${row('Padrão ('+($('#rPct').value||50)+'%)',R.padrao)}${R.cenarios.map(c=>row('Black '+c.pct+'% (só pedidos marcados)',c)).join('')}</tbody></table></div>
-  <div class="scroll"><table><thead><tr><th>Black?</th><th>Pedido</th><th>Canal</th><th>Base sem frete</th></tr></thead><tbody>${REC.rows.map(r=>`<tr><td><input type="checkbox" data-b="${r.id}" ${S.cfg.black[r.id]?'checked':''}></td><td>#${r.id}</td><td>${chip(r.channel)}</td><td>${KO.fmt(r.base)}</td></tr>`).join('')}</tbody></table></div>`;
-  document.querySelectorAll('#rResult [data-b]').forEach(c=>c.onchange=()=>{S.cfg.black[c.dataset.b]=c.checked;save();renderRep()});
-}
-$('#bRep').onclick=()=>{renderRep();log('Repasse recalculado');const c=dayChecks();c.i7=true;renderAll()};
-
-/* ---------- relatórios ---------- */
-let FILES=[];
-async function loadFiles(){try{FILES=await (await fetch('/api/files')).json()}catch(e){FILES=[]}
-  const pastas=[...new Set(FILES.map(f=>f.pasta))];$('#fPasta').innerHTML='<option value="">Todas as pastas</option>'+pastas.map(p=>`<option>${p}</option>`).join('');renderFiles()}
-function renderFiles(){const p=$('#fPasta').value,q=$('#fBusca').value.toLowerCase();const L=FILES.filter(f=>(!p||f.pasta===p)&&(!q||f.name.toLowerCase().includes(q)));
-  $('#fInfo').textContent=L.length+' arquivo(s)';$('#fBody').innerHTML=L.map(f=>`<tr><td>${f.pasta}</td><td><a style="color:#93c5fd" target="_blank" href="/file?p=${encodeURIComponent(f.path)}">${f.name}</a></td><td>${new Date(f.mtime).toLocaleDateString('pt-BR')}</td><td>${(f.size/1024).toFixed(0)} KB</td></tr>`).join('')}
-$('#fPasta').onchange=renderFiles;$('#fBusca').oninput=renderFiles;
-
-/* ---------- registro ---------- */
-function renderLog(){$('#logBox').innerHTML=S.log.length?S.log.map(l=>`<div><time>${hhmm(l.t)}</time>${l.m}</div>`).join(''):'<div class="mut">Sem atividade ainda.</div>'}
-function renderOfficeInfo(){
-  const items=ITEMS.length,done=ITEMS.filter(i=>dayChecks()[i.id]).length;
-  $('#kDone').textContent=done+'/'+items;$('#kBar').style.width=(done/items*100)+'%';
-  const op=S.pend.filter(p=>!p.done);$('#kPend').textContent=op.length;$('#kPendTxt').textContent=op.length?op.slice(0,3).map(p=>'• '+p.t).join('\n'):'Nenhuma pendência.';$('#kPendTxt').style.whiteSpace='pre-line';
-  $('#kLast').textContent=S.log[0]?hhmm(S.log[0].t)+' — '+S.log[0].m:'—';
-  $('#pPend').textContent='Pendências: '+op.length;
-  if($('#cuPendCnt'))$('#cuPendCnt').textContent=op.length;
-  if($('#cuCliCnt'))$('#cuCliCnt').textContent=(S.obstinate||[]).length;
-  const a=ROOMS.find(r=>r.id===selAgent);const n=pendCount(a.id);
-  $('#kAgent').innerHTML=`<b style="color:${a.color}">${a.agent}</b> · ${a.label}<br>${n?`<b>${n}</b> coisa(s) para fazer — trabalhando`:'Tudo em dia — descansando ☕'}<br><span class="mut">${ITEMS.filter(i=>i.room===a.id&&!dayChecks()[i.id]).map(i=>'• '+i.t).join('<br>')}</span>`;
-}
-function renderAll(){renderRot();renderOfficeInfo();save()}
-window.kobaRefreshOffice=renderOfficeInfo;
-
-/* ---------- escritório 2D (9 salas · 3x3 + área de café) ---------- */
-const cv=$('#cv'),cx=cv.getContext('2d');let selAgent='conc',tick=0;
-const RW=264,RH=140,GAP=12,X0=12,Y0=12;
-const roomPos=i=>({x:X0+(i%3)*(RW+GAP),y:Y0+Math.floor(i/3)*(RH+GAP)});
-const agents=ROOMS.map((r,i)=>{const p=roomPos(i);return{...r,x:p.x+RW/2,y:p.y+RH-36,dx:p.x+RW/2,dy:p.y+RH-36,state:'work'}});
-function deskPt(i){const p=roomPos(i);return{x:p.x+RW/2,y:p.y+RH-36}}
-function lounge(i){return{x:54+i*((cv.width-108)/Math.max(1,ROOMS.length-1)),y:Y0+3*(RH+GAP)+34}}
-function drawAgent(a){const bob=a.state==='walk'?Math.sin(tick*.4)*2:(a.state==='work'?Math.sin(tick*.25):0);const x=Math.round(a.x),y=Math.round(a.y+bob);
-  if(a.id===selAgent){cx.strokeStyle=a.color;cx.lineWidth=2;cx.beginPath();cx.ellipse(x,y+12,14,6,0,0,7);cx.stroke()}
-  cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(x,y+12,10,4,0,0,7);cx.fill();
-  const sw=a.state==='walk'?Math.sin(tick*.4)*2:0;cx.fillStyle='#1e293b';cx.fillRect(x-5,y+4+sw,4,7);cx.fillRect(x+1,y+4-sw,4,7);
-  cx.fillStyle=a.color;cx.fillRect(x-7,y-6,14,11);const ao=a.state==='work'?((tick%14<7)?-1:1):0;cx.fillRect(x-10,y-5+ao,3,7);cx.fillRect(x+7,y-5-ao,3,7);
-  cx.fillStyle='#f5cba7';cx.fillRect(x-6,y-16,12,10);cx.fillStyle='#1f2937';cx.fillRect(x-6,y-18,12,4);cx.fillStyle='#0f172a';cx.fillRect(x-3,y-12,2,2);cx.fillRect(x+2,y-12,2,2);
-  const n=pendCount(a.id);cx.font='600 10px system-ui';const lab=a.agent;const w=cx.measureText(lab).width+16;cx.fillStyle='#0f172a';cx.beginPath();cx.roundRect(x-w/2,y-36,w,14,4);cx.fill();
-  cx.fillStyle=n?'#fbbf24':'#22c55e';cx.beginPath();cx.arc(x-w/2+6,y-29,2.5,0,7);cx.fill();cx.fillStyle='#f8fafc';cx.textAlign='left';cx.fillText(lab,x-w/2+11,y-26);
-  if(a.state==='rest'){cx.font='13px system-ui';cx.fillText('☕',x+12,y-12)}}
-function draw(){tick++;cx.clearRect(0,0,cv.width,cv.height);
-  const ly=Y0+3*(RH+GAP)+2;
-  cx.fillStyle='#111a2e';cx.beginPath();cx.roundRect(X0,ly,cv.width-X0*2,66,10);cx.fill();
-  cx.strokeStyle='#2a3752';cx.lineWidth=1;cx.stroke();
-  cx.fillStyle='#64748b';cx.font='10px system-ui';cx.textAlign='left';cx.fillText('☕ Copa & Descanso — agentes que terminaram todas as tarefas e alertas',X0+12,ly+16);
-  ROOMS.forEach((r,i)=>{const p=roomPos(i);cx.fillStyle='#151f36';cx.strokeStyle='#2a3752';cx.lineWidth=1.5;cx.beginPath();cx.roundRect(p.x,p.y,RW,RH,10);cx.fill();cx.stroke();
-   cx.fillStyle=r.color;cx.beginPath();cx.roundRect(p.x,p.y,RW,4,[10,10,0,0]);cx.fill();cx.fillStyle='#e8edf7';cx.font='600 12px system-ui';cx.textAlign='left';cx.fillText(r.label,p.x+10,p.y+22);
-   const n=pendCount(r.id);cx.fillStyle=n?'#f59e0b':'#22c55e';cx.beginPath();cx.roundRect(p.x+RW-44,p.y+10,34,16,8);cx.fill();cx.fillStyle='#0b1120';cx.font='700 11px system-ui';cx.textAlign='center';cx.fillText(n?String(n):'✓',p.x+RW-27,p.y+22);
-   cx.fillStyle='#5c4330';cx.fillRect(p.x+RW/2-40,p.y+RH-62,80,22);cx.fillStyle='#785a40';cx.fillRect(p.x+RW/2-40,p.y+RH-62,80,5);cx.fillStyle='#0f172a';cx.fillRect(p.x+RW/2-12,p.y+RH-80,24,16);cx.fillStyle=n?r.color:'#334155';cx.fillRect(p.x+RW/2-10,p.y+RH-78,20,12)});
-  agents.forEach((a,i)=>{const n=pendCount(a.id);const t=n?deskPt(i):lounge(i);a.dx=t.x;a.dy=t.y;const dx=a.dx-a.x,dy=a.dy-a.y,d=Math.hypot(dx,dy);
-   if(d>2.5){a.x+=dx/d*2.2;a.y+=dy/d*2.2;a.state='walk'}else a.state=n?'work':'rest'});
-  agents.slice().sort((a,b)=>a.y-b.y).forEach(drawAgent);requestAnimationFrame(draw)}
-cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*cv.width/r.width,my=(e.clientY-r.top)*cv.height/r.height;
-  const hit=agents.find(a=>Math.hypot(a.x-mx,a.y-my)<22);if(hit){selAgent=hit.id;renderOfficeInfo();return}
-  ROOMS.forEach((rm,i)=>{const p=roomPos(i);if(mx>=p.x&&mx<=p.x+RW&&my>=p.y&&my<=p.y+RH){selAgent=rm.id;renderOfficeInfo();go(rm.tab)}})});
-
-/* ---------- início ---------- */
-setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#pTimer').textContent='Sessão '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
-const t0=Date.now();
-(async()=>{try{const r=await (await fetch('/api/state')).json();S=Object.assign({checks:{},pend:[],log:[],cfg:{}},r);window.KOBA_STATE=S;}catch(e){}
-  if(!S.seeded){S.seeded=true;[['Pedidos #4935, #4938 e #4940 estavam “Em conferência” no fechamento de 22/11 (sem atribuição confirmada)'],['Conferir baixa anterior dos pedidos #4888 e #4889 no lote do Payment Gateway']].forEach(x=>S.pend.push({t:x[0],at:new Date().toISOString(),done:false}));S.log.unshift({t:new Date().toISOString(),m:'Koba Ops iniciado. Pendências iniciais trazidas do fechamento de 22/11.'});save()}
-  buildUploads();if(window.KOBA_MODULES)window.KOBA_MODULES.renderAll();renderAll();renderLog();renderConc();draw();if(window.KOBA_HQ)window.KOBA_HQ.init();if(window.KOBA_EMPRESA_3D)window.KOBA_EMPRESA_3D.init();if(window.KOBA_JARVIS)window.KOBA_JARVIS.init();if(window.KOBA_CLICKUP)window.KOBA_CLICKUP.init();if(window.initFactoryUI)window.initFactoryUI()})();
-</script>
-<div id="cmdModal"><div class="cmd-box"><input id="cmdIn" class="cmd-in" placeholder="Digite um espaço, cliente ou ação (ex.: Prestígio, Fábrica, Kanban, JARVIS)..."><div id="cmdList" class="cmd-list"></div></div></div>
-<script>
-(function(){
-  const m=document.getElementById('cmdModal'), inp=document.getElementById('cmdIn'), lst=document.getElementById('cmdList');
-  if(!m||!inp||!lst)return;
-  function buildOpts(q){
-    const base=[
-      ['🌌 Consciência & Dados','Espaço',()=>window.kobaGo('hq')],
-      ['📌 ClickUp · Lista, Kanban & Calendário','Espaço',()=>window.kobaGo('clickup')],
-      ['🏢 Empresa 3D + Fábrica de Conteúdo','Espaço',()=>window.kobaGo('fabrica')],
-      ['👥 Carteira de Clientes & Contas','Espaço',()=>window.kobaGo('obstinate')],
-      ['📊 Tráfego & Anúncios','Espaço',()=>window.kobaGo('trafego')],
-      ['🎯 Prospecção B2B','Espaço',()=>window.kobaGo('b2b')],
-      ['🧭 Método Koba & Nexo','Espaço',()=>window.kobaGo('koba')],
-      ['⚖️ Financeiro · Conciliação','Espaço',()=>window.kobaGo('conc')],
-      ['🧠 Cérebro Koba','Espaço',()=>window.kobaGo('brain')],
-      ['⚡ Inovação, n8n & Módulos','Espaço',()=>window.kobaGo('startup')],
-      ['🤖 Abrir JARVIS IA','Ação',()=>window.KOBA_JARVIS&&window.KOBA_JARVIS.open()],
-      ['🌙/☀️ Alternar Tema Escuro / Claro','Visual',()=>document.getElementById('cuThemeBtn')&&document.getElementById('cuThemeBtn').click()]
-    ];
-    const clis=((window.KOBA_STATE&&window.KOBA_STATE.obstinate)||[]).map(c=>['📁 Cliente: '+c.nome, c.modelo||'Cliente',()=>window.kobaGo('obstinate')]);
-    const all=[...base,...clis].filter(x=>!q||x[0].toLowerCase().includes(q));
-    lst.innerHTML=all.slice(0,12).map((x,i)=>`<button class="cmd-opt" data-ci="${i}"><span>${x[0]}</span><span class="mut sm">${x[1]}</span></button>`).join('');
-    lst.querySelectorAll('[data-ci]').forEach((b,idx)=>b.onclick=()=>{m.classList.remove('on');all[idx][2]();});
-  }
-  window.kobaOpenCmd=()=>{m.classList.add('on');inp.value='';buildOpts('');setTimeout(()=>inp.focus(),20);};
-  m.onclick=e=>{if(e.target===m)m.classList.remove('on');};
-  inp.oninput=()=>buildOpts(inp.value.toLowerCase().trim());
-  document.addEventListener('keydown',e=>{
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();window.kobaOpenCmd();}
-    if(e.key==='Escape')m.classList.remove('on');
-  });
-})();
-</script>
-</div>
+  <script src="city-modes.js"></script>
+  <script src="city-archviz.js"></script>
+  <script src="city-humans.js"></script>
+  <script src="empresa3d-ui.js"></script>
 </body>
 </html>
-
-
