@@ -1,14 +1,14 @@
-﻿# AI Office Command Center
+﻿# AI Office Command Center (2D/3D Edition)
 
-A lightweight, zero-dependency interactive 2D virtual office dashboard for visualizing autonomous AI agents, business operations rooms, and live activity logs in the browser.
+An open-source, interactive **2D & 3D AI Operations Command Center** featuring a visual virtual office, 3D headquarters view, autonomous agent status rooms, and modular operations panels.
+
+## Live Demo
+👉 **[Open Live Interactive Demo on GitHub Pages](https://nathankoba.github.io/ai-office-command-center/)**
 
 ## Features
-- Pure HTML/CSS/JS — runs directly in any modern browser with zero build step.
-- Multi-room 2D visual layout for Marketing, Analytics, Content, Operations, and Strategy agents.
-- Real-time activity simulation and customizable agent status feeds.
-
-## Usage
-Open index.html directly in your browser or host it on any static hosting provider (GitHub Pages, Cloudflare Pages, Netlify, Vercel).
+- Interactive **2D Virtual Office** and **3D Headquarters** visualization (scene3d.js, city-archviz.js, empresa3d-ui.js).
+- Modular operational panels for AI workflows, content studio, tasks, and business diagnostics.
+- Built-in static demo layer (demo-mock.js) so it runs immediately on GitHub Pages with zero backend required — or connects directly to koba-ai-ops locally.
 
 ## License
 MIT License.
