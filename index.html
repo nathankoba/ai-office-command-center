@@ -1,0 +1,496 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0 select-none">
+  <div class="py-1 space-y-2">
+    <!-- Top bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="text-xs font-semibold tracking-tight">Escritório 2D — Equipe de IAs do Nathan</span>
+        <span id="clockBadge" class="text-xs font-mono tabular-nums px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]">00:00</span>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs">
+        <button id="btnAllWork" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] transition-colors cursor-pointer">Todos trabalhar</button>
+        <button id="btnCoffee" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] transition-colors cursor-pointer">Pausa café</button>
+        <button id="btnToggle" class="px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Pausar</button>
+      </div>
+    </div>
+
+    <!-- Main floorplan + inspector -->
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_220px] gap-2.5 items-stretch">
+      <div class="relative rounded-lg overflow-hidden border border-[var(--card-border)] bg-[var(--card)]">
+        <canvas id="officeCanvas" width="600" height="310" class="w-full h-[310px] block cursor-pointer"></canvas>
+      </div>
+
+      <!-- Inspector Panel -->
+      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 flex flex-col justify-between text-xs h-[310px]">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-1.5">
+            <div class="flex items-center gap-2">
+              <span id="selDot" class="w-3 h-3 rounded-sm inline-block"></span>
+              <span id="selName" class="font-semibold text-sm"></span>
+            </div>
+            <span id="selStatus" class="px-1.5 py-0.5 rounded text-[11px] font-medium"></span>
+          </div>
+
+          <div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">Sala atual</div>
+            <div id="selRoom" class="font-medium"></div>
+          </div>
+
+          <div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">O que está fazendo agora</div>
+            <div id="selTask" class="leading-snug mt-0.5"></div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] text-[var(--muted-foreground)] mb-1">
+              <span>Progresso da etapa</span>
+              <span id="selTimer" class="font-mono tabular-nums"></span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+              <div id="selBar" class="h-full rounded-full transition-all duration-300" style="width: 40%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+          <div class="text-[11px] text-[var(--muted-foreground)]">Mover agente para:</div>
+          <div id="moveButtons" class="grid grid-cols-2 gap-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom agent pills -->
+    <div id="agentPills" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('officeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const ROOMS = [
+      { id: 'trafego',   label: 'Tráfego · E-commerce Demo',     short: 'E-commerce Demo',   x: 12,  y: 12,  w: 184, h: 132, accent: '#3b82f6', desk: { x: 86,  y: 58 }, door: { x: 104, y: 144 }, prop: 'charts' },
+      { id: 'videos',    label: 'Estúdio · @onathankoba', short: 'Vídeos',    x: 208, y: 12,  w: 184, h: 132, accent: '#ec4899', desk: { x: 282, y: 58 }, door: { x: 300, y: 144 }, prop: 'camera' },
+      { id: 'estrategia',label: 'Sala · Método Koba',    short: 'Koba',      x: 404, y: 12,  w: 184, h: 132, accent: '#f59e0b', desk: { x: 478, y: 58 }, door: { x: 496, y: 144 }, prop: 'board'  },
+      { id: 'contratos', label: 'NZKOBA · Contratos',    short: 'NZKOBA',    x: 12,  y: 166, w: 184, h: 132, accent: '#10b981', desk: { x: 86,  y: 222 }, door: { x: 104, y: 166 }, prop: 'docs'   },
+      { id: 'replica',   label: 'Fábrica · Replica App', short: 'Replica',   x: 208, y: 166, w: 184, h: 132, accent: '#8b5cf6', desk: { x: 282, y: 222 }, door: { x: 300, y: 166 }, prop: 'app'    },
+      { id: 'cafe',      label: 'Copa & Café',           short: 'Café',      x: 404, y: 166, w: 184, h: 132, accent: '#64748b', desk: { x: 496, y: 230 }, door: { x: 496, y: 166 }, prop: 'coffee' },
+    ];
+
+    const TASKS = {
+      trafego:    ['Conciliando vendas E-commerce Demo e Meta Ads', 'Conferindo conciliação de margens no Gateway de Pagamento', 'Auditando ROAS no Google Ads'],
+      videos:     ['Cortando silêncios e ajustando 9:16', 'Gerando legendas animadas para Reels', 'Agendando corte no Real Oficial'],
+      estrategia: ['Montando diagnóstico Método Koba', 'Criando ganchos e carrossel high ticket', 'Revisando legenda Marcelo Mendes'],
+      contratos:  ['Revisando cláusulas do contrato', 'Organizando planilha de fechamento', 'Conferindo documentos NZKOBA'],
+      replica:    ['Mapeando telas do app de referência', 'Montando protótipo sem marca original', 'Testando fluxo do novo aplicativo'],
+      cafe:       ['Recarregando energias com um café', 'Aguardando próxima missão sua'],
+    };
+
+    const AGENTS = [
+      { id: 'a1', name: 'IA Tráfego',     role: 'Ads & Repasse', color: '#3b82f6', hair: '#1e293b', home: 'trafego',    room: 'trafego',    x: 104, y: 92,  path: [], state: 'working', progress: 62, elapsed: 42, taskIdx: 0 },
+      { id: 'a2', name: 'IA Vídeos',      role: 'Editor Reels',  color: '#ec4899', hair: '#451a03', home: 'videos',     room: 'videos',     x: 300, y: 92,  path: [], state: 'working', progress: 35, elapsed: 19, taskIdx: 0 },
+      { id: 'a3', name: 'IA Método Koba', role: 'Estrategista',  color: '#f59e0b', hair: '#0f172a', home: 'estrategia', room: 'estrategia', x: 496, y: 92,  path: [], state: 'working', progress: 78, elapsed: 64, taskIdx: 0 },
+      { id: 'a4', name: 'IA Contratos',   role: 'NZKOBA Ops',    color: '#10b981', hair: '#3f2e21', home: 'contratos',  room: 'contratos',  x: 104, y: 248, path: [], state: 'working', progress: 48, elapsed: 31, taskIdx: 0 },
+      { id: 'a5', name: 'IA Replica',     role: 'Construtor App',color: '#8b5cf6', hair: '#1e1b4b', home: 'replica',    room: 'replica',    x: 300, y: 248, path: [], state: 'working', progress: 22, elapsed: 14, taskIdx: 0 },
+    ];
+
+    let selectedId = 'a5';
+    let paused = false;
+    let totalSeconds = 0;
+    let tickCount = 0;
+
+    function getRoom(id) { return ROOMS.find(r => r.id === id); }
+
+    function sendAgentTo(agent, targetRoomId) {
+      if (agent.room === targetRoomId && agent.path.length === 0) return;
+      const curRoom = getRoom(agent.room);
+      const tgtRoom = getRoom(targetRoomId);
+      const hallwayY = 155;
+      const offsetX = targetRoomId === 'cafe' ? ((AGENTS.indexOf(agent) - 2) * 26) : 0;
+      const seatY = tgtRoom.y < 150 ? tgtRoom.desk.y + 34 : tgtRoom.desk.y + 26;
+      const seatX = targetRoomId === 'cafe' ? (tgtRoom.desk.x + offsetX) : (tgtRoom.desk.x + 18);
+
+      agent.path = [
+        { x: curRoom.door.x, y: hallwayY },
+        { x: tgtRoom.door.x, y: hallwayY },
+        { x: seatX, y: seatY },
+      ];
+      agent.room = targetRoomId;
+      agent.state = 'walking';
+      agent.progress = 0;
+      agent.elapsed = 0;
+      const list = TASKS[targetRoomId];
+      agent.taskIdx = Math.floor(Math.random() * list.length);
+      updateInspector();
+      renderPills();
+    }
+
+    function getThemeColors() {
+      const isLight = document.documentElement.classList.contains('light');
+      return isLight ? {
+        bg: '#f1f5f9',
+        hall: '#e2e8f0',
+        roomBg: '#ffffff',
+        roomBorder: '#cbd5e1',
+        desk: '#d6bfa6',
+        deskTop: '#e7d5c0',
+        text: '#0f172a',
+        muted: '#475569',
+        bubbleBg: '#0f172a',
+        bubbleText: '#f8fafc',
+      } : {
+        bg: '#0b1120',
+        hall: '#111827',
+        roomBg: '#162032',
+        roomBorder: '#293548',
+        desk: '#5c4330',
+        deskTop: '#785a40',
+        text: '#f1f5f9',
+        muted: '#94a3b8',
+        bubbleBg: '#0f172a',
+        bubbleText: '#f8fafc',
+      };
+    }
+
+    function drawProp(r, t) {
+      ctx.save();
+      if (r.prop === 'charts') {
+        // Mini KPI screen on wall
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(r.x + 132, r.y + 26, 38, 24);
+        ctx.fillStyle = '#3b82f6'; ctx.fillRect(r.x + 136, r.y + 40, 6, 8);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(r.x + 145, r.y + 34, 6, 14);
+        ctx.fillStyle = '#60a5fa'; ctx.fillRect(r.x + 154, r.y + 30, 6, 18);
+      } else if (r.prop === 'camera') {
+        // Studio ring light & camera icon
+        ctx.strokeStyle = '#ec4899';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(r.x + 34, r.y + 44, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#f472b6';
+        ctx.fillRect(r.x + 32, r.y + 53, 4, 14);
+      } else if (r.prop === 'board') {
+        // Strategy whiteboard
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(r.x + 128, r.y + 26, 42, 24);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(r.x + 128, r.y + 26, 42, 24);
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(r.x + 133, r.y + 32, 16, 3);
+        ctx.fillStyle = '#64748b'; ctx.fillRect(r.x + 133, r.y + 38, 28, 2);
+        ctx.fillRect(r.x + 133, r.y + 43, 20, 2);
+      } else if (r.prop === 'docs') {
+        // Filing cabinet
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(r.x + 144, r.y + 186 - r.y + r.y, 24, 34);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(r.x + 152, r.y + 26, 8, 3);
+        ctx.fillRect(r.x + 152, r.y + 38, 8, 3);
+      } else if (r.prop === 'app') {
+        // Phone / App prototype frame
+        ctx.fillStyle = '#1e1b4b';
+        ctx.fillRect(r.x + 144, r.y + 24, 24, 38);
+        ctx.strokeStyle = '#8b5cf6';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(r.x + 144, r.y + 24, 24, 38);
+        ctx.fillStyle = '#a78bfa';
+        ctx.fillRect(r.x + 148, r.y + 30, 16, 8);
+        ctx.fillStyle = '#c4b5fd';
+        ctx.fillRect(r.x + 148, r.y + 42, 10, 4);
+      } else if (r.prop === 'coffee') {
+        // Coffee counter + mug steam
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(r.x + 134, r.y + 26, 34, 18);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(r.x + 144, r.y + 32, 8, 8);
+        ctx.fillStyle = '#94a3b8';
+        const steam = Math.sin(tickCount * 0.12) * 2;
+        ctx.fillRect(r.x + 147 + steam, r.y + 22, 2, 4);
+      }
+      ctx.restore();
+    }
+
+    function drawPixelAgent(a, t) {
+      const bob = a.state === 'walking' ? Math.sin(tickCount * 0.35) * 2 : (a.state === 'working' ? Math.sin(tickCount * 0.2) * 0.8 : 0);
+      const x = Math.round(a.x);
+      const y = Math.round(a.y + bob);
+      const isSel = a.id === selectedId;
+
+      // Selection ring
+      if (isSel) {
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 11, 13, 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 11, 9, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Legs
+      const legSwing = a.state === 'walking' ? Math.sin(tickCount * 0.4) * 2 : 0;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(x - 5, y + 4 + legSwing, 4, 6);
+      ctx.fillRect(x + 1, y + 4 - legSwing, 4, 6);
+
+      // Torso (shirt)
+      ctx.fillStyle = a.color;
+      ctx.fillRect(x - 7, y - 6, 14, 11);
+
+      // Arms typing or swinging
+      const armOffset = a.state === 'working' ? ((tickCount % 16 < 8) ? -1 : 1) : 0;
+      ctx.fillStyle = a.color;
+      ctx.fillRect(x - 10, y - 5 + armOffset, 3, 7);
+      ctx.fillRect(x + 7, y - 5 - armOffset, 3, 7);
+
+      // Head
+      ctx.fillStyle = '#f5cba7';
+      ctx.fillRect(x - 6, y - 16, 12, 10);
+
+      // Hair
+      ctx.fillStyle = a.hair;
+      ctx.fillRect(x - 6, y - 18, 12, 4);
+
+      // Eyes
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x - 3, y - 12, 2, 2);
+      ctx.fillRect(x + 2, y - 12, 2, 2);
+
+      // Floating compact name + status dot
+      const label = a.name.replace('IA ', '');
+      ctx.font = '600 10px sans-serif';
+      const tw = ctx.measureText(label).width + 14;
+      ctx.fillStyle = t.bubbleBg;
+      ctx.beginPath();
+      ctx.roundRect(x - tw / 2, y - 34, tw, 14, 4);
+      ctx.fill();
+
+      ctx.fillStyle = a.room === 'cafe' ? '#94a3b8' : (a.state === 'walking' ? '#fbbf24' : '#22c55e');
+      ctx.beginPath();
+      ctx.arc(x - tw / 2 + 6, y - 27, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = t.bubbleText;
+      ctx.textAlign = 'left';
+      ctx.fillText(label, x - tw / 2 + 11, y - 24);
+    }
+
+    function draw() {
+      const t = getThemeColors();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Background + central hallway
+      ctx.fillStyle = t.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = t.hall;
+      ctx.fillRect(0, 144, canvas.width, 22);
+
+      // Corridor dots
+      ctx.fillStyle = t.roomBorder;
+      for (let gx = 20; gx < canvas.width; gx += 28) {
+        ctx.fillRect(gx, 154, 6, 2);
+      }
+
+      // Draw rooms
+      for (const r of ROOMS) {
+        ctx.fillStyle = t.roomBg;
+        ctx.strokeStyle = t.roomBorder;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(r.x, r.y, r.w, r.h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Top accent bar
+        ctx.fillStyle = r.accent;
+        ctx.beginPath();
+        ctx.roundRect(r.x, r.y, r.w, 4, [8, 8, 0, 0]);
+        ctx.fill();
+
+        // Room title
+        ctx.fillStyle = t.text;
+        ctx.font = '600 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(r.label, r.x + 10, r.y + 19);
+
+        // Door opening
+        ctx.fillStyle = t.hall;
+        ctx.fillRect(r.door.x - 16, r.door.y - 3, 32, 6);
+
+        // Desk & monitor (except cafe uses lounge table)
+        if (r.id !== 'cafe') {
+          ctx.fillStyle = t.desk;
+          ctx.fillRect(r.desk.x - 10, r.desk.y, 56, 20);
+          ctx.fillStyle = t.deskTop;
+          ctx.fillRect(r.desk.x - 10, r.desk.y, 56, 5);
+          // Monitor
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(r.desk.x + 6, r.desk.y - 10, 24, 14);
+          const hasWorker = AGENTS.some(a => a.room === r.id && a.state === 'working');
+          ctx.fillStyle = hasWorker ? r.accent : '#334155';
+          ctx.fillRect(r.desk.x + 8, r.desk.y - 8, 20, 10);
+        } else {
+          // Cafe table
+          ctx.fillStyle = t.desk;
+          ctx.beginPath();
+          ctx.roundRect(r.x + 36, r.y + 62, 112, 22, 6);
+          ctx.fill();
+        }
+
+        drawProp(r, t);
+      }
+
+      // Draw agents sorted by Y
+      [...AGENTS].sort((a, b) => a.y - b.y).forEach(a => drawPixelAgent(a, t));
+    }
+
+    function step() {
+      tickCount++;
+      if (!paused) {
+        for (const a of AGENTS) {
+          if (a.path.length > 0) {
+            const target = a.path[0];
+            const dx = target.x - a.x;
+            const dy = target.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const speed = 2.4;
+            if (dist <= speed) {
+              a.x = target.x;
+              a.y = target.y;
+              a.path.shift();
+              if (a.path.length === 0) {
+                a.state = a.room === 'cafe' ? 'idle' : 'working';
+                updateInspector();
+                renderPills();
+              }
+            } else {
+              a.x += (dx / dist) * speed;
+              a.y += (dy / dist) * speed;
+            }
+          } else if (a.state === 'working' && tickCount % 30 === 0) {
+            a.progress = Math.min(100, a.progress + 3);
+            if (a.progress >= 100) {
+              a.progress = 10;
+              const list = TASKS[a.room];
+              a.taskIdx = (a.taskIdx + 1) % list.length;
+            }
+            if (a.id === selectedId) updateInspector();
+          }
+        }
+      }
+      draw();
+      requestAnimationFrame(step);
+    }
+
+    setInterval(() => {
+      if (paused) return;
+      totalSeconds++;
+      const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const ss = String(totalSeconds % 60).padStart(2, '0');
+      document.getElementById('clockBadge').textContent = `${mm}:${ss}`;
+      for (const a of AGENTS) {
+        if (a.state === 'working') a.elapsed++;
+      }
+      updateInspector();
+    }, 1000);
+
+    function formatSec(s) {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}m ${String(r).padStart(2, '0')}s`;
+    }
+
+    function updateInspector() {
+      const a = AGENTS.find(x => x.id === selectedId);
+      const r = getRoom(a.room);
+      document.getElementById('selDot').style.background = a.color;
+      document.getElementById('selName').textContent = a.name;
+      const st = document.getElementById('selStatus');
+      if (a.state === 'walking') {
+        st.textContent = 'Andando';
+        st.className = 'px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-500/20 text-amber-400';
+      } else if (a.room === 'cafe') {
+        st.textContent = 'No café';
+        st.className = 'px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-500/20 text-[var(--muted-foreground)]';
+      } else {
+        st.textContent = 'Trabalhando';
+        st.className = 'px-1.5 py-0.5 rounded text-[11px] font-medium bg-emerald-500/20 text-emerald-400';
+      }
+      document.getElementById('selRoom').textContent = r.label;
+      document.getElementById('selTask').textContent = TASKS[a.room][a.taskIdx];
+      document.getElementById('selTimer').textContent = a.room === 'cafe' ? 'Livre' : `${a.progress}% · ${formatSec(a.elapsed)}`;
+      const bar = document.getElementById('selBar');
+      bar.style.width = (a.room === 'cafe' ? 0 : a.progress) + '%';
+      bar.style.background = a.color;
+
+      const mv = document.getElementById('moveButtons');
+      mv.innerHTML = '';
+      ROOMS.forEach(rm => {
+        const b = document.createElement('button');
+        const active = rm.id === a.room;
+        b.textContent = rm.short;
+        b.className = `px-1.5 py-1 rounded text-[11px] border transition-colors cursor-pointer ${active ? 'border-[var(--primary)] bg-[var(--primary)]/15 font-semibold' : 'border-[var(--card-border)] hover:border-[var(--primary)]'}`;
+        b.onclick = () => sendAgentTo(a, rm.id);
+        mv.appendChild(b);
+      });
+    }
+
+    function renderPills() {
+      const box = document.getElementById('agentPills');
+      box.innerHTML = '';
+      AGENTS.forEach(a => {
+        const btn = document.createElement('button');
+        const isSel = a.id === selectedId;
+        btn.className = `flex items-center gap-1.5 px-2 py-1 rounded-md text-xs border transition-colors cursor-pointer ${isSel ? 'border-[var(--primary)] bg-[var(--card)] font-semibold' : 'border-[var(--card-border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${a.color}"></span><span>${a.name}</span>`;
+        btn.onclick = () => { selectedId = a.id; updateInspector(); renderPills(); };
+        box.appendChild(btn);
+      });
+    }
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+      let hit = null;
+      for (const a of AGENTS) {
+        if (Math.hypot(a.x - mx, a.y - my) < 24) { hit = a; break; }
+      }
+      if (hit) {
+        selectedId = hit.id;
+        updateInspector();
+        renderPills();
+        return;
+      }
+      // Clicked a room -> send selected agent there!
+      const clickedRoom = ROOMS.find(r => mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h);
+      if (clickedRoom) {
+        const sel = AGENTS.find(a => a.id === selectedId);
+        if (sel) sendAgentTo(sel, clickedRoom.id);
+      }
+    });
+
+    document.getElementById('btnAllWork').onclick = () => AGENTS.forEach(a => sendAgentTo(a, a.home));
+    document.getElementById('btnCoffee').onclick = () => AGENTS.forEach(a => sendAgentTo(a, 'cafe'));
+    document.getElementById('btnToggle').onclick = (e) => {
+      paused = !paused;
+      e.target.textContent = paused ? 'Retomar' : 'Pausar';
+    };
+
+    window.addEventListener('themechange', draw);
+    updateInspector();
+    renderPills();
+    requestAnimationFrame(step);
+  </script>
+</body>
+</html>
+
